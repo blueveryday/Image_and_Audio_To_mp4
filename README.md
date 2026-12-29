@@ -12,8 +12,8 @@
 
 | 分类 | 参数 |
 | --- | --- |
-| 视频 | 是否重新编码(不勾选则直接复制视频流,画质无损、速度最快)、分辨率(原分辨率 / 4K / 2K / 1080p / 720p / 480p / 360p / 自定义,可选保持宽高比并填充黑边)、帧率、视频编码器(libx264 / libx265 / h264_nvenc / hevc_nvenc)、编码速度 preset、画质 CRF 或目标码率、最大码率、像素格式 |
-| 音频 | 音频编码器(aac / copy / libmp3lame)、音频码率、采样率、声道 |
+| 视频 | 默认不重新编码(直接复制视频流,画质无损、速度快);勾选后可调整分辨率、帧率、编码器、画质/码率等。重新编码模式支持原分辨率 / 4K / 2K / 1080p / 720p / 480p / 360p / 自定义,可选保持宽高比并填充黑边;视频编码器(libx264 / libx265 / h264_nvenc / hevc_nvenc)、编码速度 preset、画质 CRF 或目标码率、最大码率、像素格式 |
+| 音频 | 音频编码器(aac / copy / libmp3lame)、音频码率(默认 AAC 128 kbps)、采样率、声道 |
 | 合成 | 时长处理(以较短者为准 / 以视频为准并补静音 / 以视频为准并循环音频 / 以音频为准并循环视频)、faststart、覆盖输出、额外自定义参数 |
 
 说明:
@@ -48,7 +48,7 @@ GitHub Actions(`.github/workflows/build_exe.yml`)在推送到 `C` 分支时自�
 ```
 src/core.hpp          与界面无关的核心逻辑:命令拆分/转义、两个标签页的 ffmpeg 命令生成、ffprobe 输出解析
 src/main.cpp          Win32 界面(两个标签页、启动 ffmpeg、读取日志、停止)
-src/app.rc, app.manifest   内嵌 manifest(现代控件外观、高 DPI)
+src/app.rc, src/app.ico, app.manifest   内嵌程序图标与 manifest(现代控件外观、高 DPI)
 tests/core_test.cpp   核心逻辑的测试(Linux,需要 ffmpeg/ffprobe)
 cmake/                MinGW-w64 交叉编译工具链文件
 assets/               打包进发布版的 ffmpeg / ffprobe

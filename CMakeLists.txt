@@ -11,7 +11,7 @@ if(WIN32)
 
   add_executable(ImageAudioTomp4 WIN32 src/main.cpp src/app.rc)
   target_include_directories(ImageAudioTomp4 PRIVATE src)
-  set_source_files_properties(src/app.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/app.manifest")
+  set_source_files_properties(src/app.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/app.manifest;${CMAKE_CURRENT_SOURCE_DIR}/src/app.ico")
   target_compile_definitions(ImageAudioTomp4 PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
   target_link_libraries(ImageAudioTomp4 PRIVATE comctl32 comdlg32 user32 gdi32)
 

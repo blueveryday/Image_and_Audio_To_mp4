@@ -269,13 +269,14 @@ static void test_video_audio_cmd() {
 
     // 默认值
     Built b = build_video_audio(o);
-    CHECK_EQ("默认命令", join_cmd(b.cmd),
-             wstring(L"ffmpeg -y -i v.mp4 -i a.mp3 -map 0:v:0 -map 1:a:0 -c:v libx264 -preset medium -crf 23 "
-                     L"-pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart o.mp4"));
+    CHECK_EQ("默认命令(视频直接复制 + AAC 128k)", join_cmd(b.cmd),
+             wstring(L"ffmpeg -y -i v.mp4 -i a.mp3 -map 0:v:0 -map 1:a:0 -c:v copy "
+                     L"-c:a aac -b:a 128k -shortest -movflags +faststart o.mp4"));
     CHECK("默认无提示", b.notes.empty() && notes_text(b.notes).empty());
 
     // 720p + 24fps + 目标码率 + 最大码率 + 单声道 44.1k
     VideoAudioOpts p = o;
+    p.reencode = true;
     p.res_keep = false;
     p.width = L"1280";
     p.height = L"720";
@@ -350,6 +351,7 @@ static void test_video_audio_cmd() {
 
     // HEVC / NVENC
     VideoAudioOpts h = o;
+    h.reencode = true;
     h.vcodec = L"libx265";
     b = build_video_audio(h);
     CHECK("x265: hvc1 标签", arg_after(b.cmd, L"-tag:v") == L"hvc1" && arg_after(b.cmd, L"-crf") == L"23");
@@ -364,6 +366,7 @@ static void test_video_audio_cmd() {
 
     // 码率写法
     VideoAudioOpts r = o;
+    r.reencode = true;
     r.crf_mode = false;
     r.vbr = L"5M";
     r.maxrate = L"6000";
@@ -373,6 +376,7 @@ static void test_video_audio_cmd() {
 
     // 非法输入 -> 都有提示,命令里不含对应参数
     VideoAudioOpts bad = o;
+    bad.reencode = true;
     bad.res_keep = false;
     bad.width = L"abc";
     bad.fps = L"fast";
@@ -486,6 +490,7 @@ static void test_integration() {
     {  // 2 720p / 24fps / ABR / 单声道 / 44.1k,音频 8s 视频 6s
         VideoAudioOpts o = base;
         o.audio = P("a8.aac");
+        o.reencode = true;
         o.res_keep = false;
         o.width = L"1280";
         o.height = L"720";
@@ -549,6 +554,7 @@ static void test_integration() {
     }
     {  // 7 HEVC
         VideoAudioOpts o = base;
+        o.reencode = true;
         o.vcodec = L"libx265";
         o.preset = L"ultrafast";
         o.res_keep = false;
@@ -561,6 +567,7 @@ static void test_integration() {
     }
     {  // 8 拉伸 / 黑边
         VideoAudioOpts o = base;
+        o.reencode = true;
         o.res_keep = false;
         o.width = L"640";
         o.height = L"640";
@@ -580,6 +587,7 @@ static void test_integration() {
     }
     {  // 11 CRF 与 faststart
         VideoAudioOpts o = base;
+        o.reencode = true;
         o.crf = L"35";
         o.faststart = false;
         Built b;

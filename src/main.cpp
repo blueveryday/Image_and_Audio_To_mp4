@@ -47,6 +47,7 @@ enum : int {
     IDC_FFMPEG_EDIT = 101,
     IDC_FFMPEG_BROWSE = 102,
     IDC_TAB = 103,
+    IDI_APP = 104,
 
     // 标签页 1
     T1_AUDIO = 1001, T1_AUDIO_BTN, T1_IMAGE, T1_IMAGE_BTN, T1_OUT, T1_OUT_BTN,
@@ -412,7 +413,7 @@ static void buildPage2() {
     // 视频参数
     const int gy = 148;
     b.group(L"视频参数", 0, gy, 590, 206, 0);
-    b.check(T2_REENCODE, L"重新编码视频(取消勾选则直接复制视频流,画质无损、速度快)", 12, gy + 20, 560, true);
+    b.check(T2_REENCODE, L"重新编码视频(默认关闭；取消勾选则直接复制视频流,画质无损、速度快)", 12, gy + 20, 560, false);
 
     int y = gy + 46;
     b.label(L"分辨率:", 12, y, 70, true);
@@ -468,7 +469,7 @@ static void buildPage2() {
     b.label(L"音频编码器:", ax + 12, y, 76, true);
     b.combo(T2_ACODEC, ax + 94, y, 96, true, core::acodec_values(), 0);
     b.label(L"音频码率:", ax + 196, y, 70, true);
-    b.combo(T2_ABITRATE, ax + 272, y, 80, true, core::abitrate_values(), 3);
+    b.combo(T2_ABITRATE, ax + 272, y, 80, true, core::abitrate_values(), 1);
 
     y = gy + 48;
     b.label(L"采样率 (Hz):", ax + 12, y, 76, true);
@@ -1216,7 +1217,42 @@ static LRESULT CALLBACK MainProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_NOTIFY: {
         NMHDR* nm = reinterpret_cast<NMHDR*>(lp);
-        if (nm->idFrom == IDC_TAB && nm->code == TCN_SELCHANGE) showPage(TabCtrl_GetCurSel(g_tab));
+        if (nm->idFrom == IDC_TAB && nm->code == TCN_SELCHANGE) {
+            showPage(TabCtrl_GetCurSel(g_tab));
+            InvalidateRect(g_tab, nullptr, TRUE);
+            return 0;
+        }
+        if (nm->idFrom == IDC_TAB && nm->code == NM_CUSTOMDRAW) {
+            NMCUSTOMDRAW* cd = reinterpret_cast<NMCUSTOMDRAW*>(lp);
+            if (cd->dwDrawStage == CDDS_PREPAINT) return CDRF_NOTIFYITEMDRAW;
+            if (cd->dwDrawStage == CDDS_ITEMPREPAINT) {
+                const int index = static_cast<int>(cd->dwItemSpec);
+                const bool selected = (index == TabCtrl_GetCurSel(g_tab));
+                RECT r = cd->rc;
+                HBRUSH brush = CreateSolidBrush(selected ? RGB(45, 105, 175) : RGB(225, 230, 237));
+                FillRect(cd->hdc, &r, brush);
+                DeleteObject(brush);
+                FrameRect(cd->hdc, &r, GetSysColorBrush(COLOR_3DSHADOW));
+                wchar_t label[64] = {};
+                TCITEMW item = {};
+                item.mask = TCIF_TEXT;
+                item.pszText = label;
+                item.cchTextMax = static_cast<int>(_countof(label));
+                TabCtrl_GetItem(g_tab, index, &item);
+                SetBkMode(cd->hdc, TRANSPARENT);
+                SetTextColor(cd->hdc, selected ? RGB(255, 255, 255) : RGB(45, 55, 70));
+                HFONT font = CreateFontW(-MulDiv(9, g_dpi, 72), 0, 0, 0,
+                                         selected ? FW_BOLD : FW_NORMAL, FALSE, FALSE, FALSE,
+                                         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                                         CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
+                                         L"Microsoft YaHei UI");
+                HGDIOBJ oldFont = SelectObject(cd->hdc, font);
+                DrawTextW(cd->hdc, label, -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                SelectObject(cd->hdc, oldFont);
+                DeleteObject(font);
+                return CDRF_SKIPDEFAULT;
+            }
+        }
         return 0;
     }
     case WM_APP_LOG: {
@@ -1295,7 +1331,8 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
     RegisterClassExW(&wc);
     wc.lpfnWndProc = MainProc;
     wc.lpszClassName = L"MainWnd";
-    wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    wc.hIcon = LoadIconW(hInst, MAKEINTRESOURCEW(IDI_APP));
+    wc.hIconSm = wc.hIcon;
     RegisterClassExW(&wc);
 
     // 注意:主窗口和页面都不要加 WS_CLIPCHILDREN,否则父窗口擦背景时会跳过分组框区域,缩放后分组框内会留下残影

@@ -402,7 +402,7 @@ struct VideoAudioOpts {
     wstring ffmpeg, video, audio, output;
 
     // 视频
-    bool reencode = true;
+    bool reencode = false;
     bool res_keep = true;  // “保持原分辨率”
     wstring width = L"1920", height = L"1080";
     bool pad = true;  // 保持宽高比并填充黑边
@@ -412,7 +412,7 @@ struct VideoAudioOpts {
     wstring crf = L"23", vbr = L"4000", maxrate, pixfmt = L"yuv420p";
 
     // 音频
-    wstring acodec = L"aac", abitrate = L"192k", arate = KEEP_SAME, achannels = KEEP_SAME;
+    wstring acodec = L"aac", abitrate = L"128k", arate = KEEP_SAME, achannels = KEEP_SAME;
 
     // 合成
     DurMode mode = DurMode::Shortest;
